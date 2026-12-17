@@ -101,6 +101,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      position: relative;
     }
 
     .filter-label {
@@ -109,9 +110,14 @@
       color: var(--text-gray);
       text-transform: uppercase;
       letter-spacing: 0.6px;
+      white-space: nowrap;
     }
 
-    .month-select {
+    .multi-filter {
+      position: relative;
+    }
+
+    .month-select-btn {
       background: var(--bg-card);
       color: var(--text-white);
       border: 1px solid rgba(255, 107, 0, 0.4);
@@ -122,13 +128,113 @@
       font-family: inherit;
       cursor: pointer;
       outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 225px;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .month-select:hover,
-    .month-select:focus {
+    .month-select-btn:hover,
+    .month-select-btn.open {
       border-color: var(--orange);
       box-shadow: 0 0 0 3px var(--orange-soft);
+    }
+
+    .month-select-caret {
+      color: var(--orange);
+      font-size: 11px;
+      transition: transform 0.15s;
+    }
+
+    .month-select-btn.open .month-select-caret {
+      transform: rotate(180deg);
+    }
+
+    .multi-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 280px;
+      max-height: 390px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 107, 0, 0.4);
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .multi-dropdown.open {
+      display: flex;
+    }
+
+    .multi-dropdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .multi-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--orange);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .multi-clear-btn:hover {
+      background: var(--orange-soft);
+    }
+
+    .multi-options-list {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .multi-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--text-white);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+
+    .multi-option:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .multi-option input[type="checkbox"] {
+      accent-color: var(--orange);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .multi-option-ref {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-left: auto;
     }
 
     /* 4 INDICADORES PRINCIPAIS */
@@ -652,22 +758,23 @@
       </div>
 
       <div class="header-controls">
-        <label for="monthFilter" class="filter-label">Filtrar por Mês:</label>
-        <select id="monthFilter" class="month-select" onchange="updateDashboard()">
-          <option value="ALL">Todos os Meses (2027)</option>
-          <option value="0">Janeiro (Ref. Dez/26)</option>
-          <option value="1">Fevereiro (Ref. Jan)</option>
-          <option value="2">Março (Ref. Fev)</option>
-          <option value="3">Abril (Ref. Mar)</option>
-          <option value="4">Maio (Ref. Abr)</option>
-          <option value="5">Junho (Ref. Mai)</option>
-          <option value="6">Julho (Ref. Jun)</option>
-          <option value="7">Agosto (Ref. Jul)</option>
-          <option value="8">Setembro (Ref. Ago)</option>
-          <option value="9">Outubro (Ref. Set)</option>
-          <option value="10">Novembro (Ref. Out)</option>
-          <option value="11">Dezembro (Ref. Nov)</option>
-        </select>
+        <span class="filter-label">Filtrar por Mês:</span>
+        <div class="multi-filter" id="monthMultiFilter">
+          <button type="button" class="month-select-btn" id="monthFilterBtn" onclick="toggleMonthDropdown(event)">
+            <span id="monthFilterLabel">Todos os Meses (2027)</span>
+            <span class="month-select-caret">▼</span>
+          </button>
+          <div class="multi-dropdown" id="monthDropdown">
+            <div class="multi-dropdown-head">
+              <label class="multi-option" style="padding:2px 4px;font-weight:600;">
+                <input type="checkbox" id="filterAllCheckbox" checked onchange="toggleAllMonths(this.checked)" />
+                <span>Todos os Meses (2027)</span>
+              </label>
+              <button type="button" class="multi-clear-btn" onclick="clearMonthSelection()">Limpar</button>
+            </div>
+            <div class="multi-options-list" id="monthCheckboxList"></div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -782,12 +889,12 @@
             <span class="debtor-metric-value orange" id="debtorScheduledValue">R$ 16.611,00</span>
           </div>
 
-          <div class="debtor-metric-item span-2">
+          <div class="debtor-metric-item span-2" id="debtorPendingRow">
             <span class="debtor-metric-label">Total Pendente (2027 + Jan/Fev 28)</span>
             <span class="debtor-metric-value" id="debtorPendingTotal">R$ 16.611,00 (2027) | R$ 18.611,00 (até Fev/28)</span>
           </div>
 
-          <div class="debtor-metric-item span-2">
+          <div class="debtor-metric-item span-2" id="debtorHistoricalRow">
             <span class="debtor-metric-label">Total Geral (2026+2027)</span>
             <span class="debtor-metric-value" style="color: var(--text-gray);" id="debtorHistoricalTotal">R$ 22.410,00</span>
           </div>
@@ -874,10 +981,10 @@
         name: 'Bianca',
         monthly2027: [1696, 1590, 1520, 1520, 1480, 1480, 1480, 1480, 1365, 1000, 1000, 1000],
         paid2027:    [false, false, false, false, false, false, false, false, false, false, false, false],
-        details2027: [[{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1210.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "4x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "3x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
+        details2027: [[{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1210.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "4x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "3x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
         monthly2028: [1000, 1000],
         paid2028:    [false, false],
-        details2028: [[{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
+        details2028: [[{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Pendentes 2026", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
         extra2028: 2000,
         totalHistorical2026_2027: 22410
       }
@@ -886,6 +993,73 @@
     let chartRevExp = null;
     let chartDonut = null;
     let chartSavings = null;
+    let selectedMonthIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+    function initMonthFilter() {
+      const listEl = document.getElementById('monthCheckboxList');
+      listEl.innerHTML = financialData.months.map((m, idx) => `
+        <label class="multi-option">
+          <input type="checkbox" class="month-cb" value="${idx}" checked onchange="onMonthCheckboxChange()" />
+          <span>${m.name}</span>
+          <span class="multi-option-ref">${m.ref.replace('Ref. ', '')}</span>
+        </label>
+      `).join('');
+
+      document.addEventListener('click', (e) => {
+        const container = document.getElementById('monthMultiFilter');
+        if (container && !container.contains(e.target)) {
+          document.getElementById('monthDropdown').classList.remove('open');
+          document.getElementById('monthFilterBtn').classList.remove('open');
+        }
+      });
+    }
+
+    function toggleMonthDropdown(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('monthDropdown');
+      const btn = document.getElementById('monthFilterBtn');
+      dd.classList.toggle('open');
+      btn.classList.toggle('open');
+    }
+
+    function toggleAllMonths(checked) {
+      document.querySelectorAll('.month-cb').forEach(cb => {
+        cb.checked = checked;
+      });
+      selectedMonthIndices = checked ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [];
+      syncFilterUI();
+      updateDashboard();
+    }
+
+    function clearMonthSelection() {
+      document.getElementById('filterAllCheckbox').checked = false;
+      toggleAllMonths(false);
+    }
+
+    function onMonthCheckboxChange() {
+      const cbs = Array.from(document.querySelectorAll('.month-cb'));
+      selectedMonthIndices = cbs.filter(cb => cb.checked).map(cb => parseInt(cb.value, 10));
+      document.getElementById('filterAllCheckbox').checked = selectedMonthIndices.length === 12;
+      syncFilterUI();
+      updateDashboard();
+    }
+
+    function syncFilterUI() {
+      const labelEl = document.getElementById('monthFilterLabel');
+      const n = selectedMonthIndices.length;
+      if (n === 12) {
+        labelEl.textContent = 'Todos os Meses (2027)';
+      } else if (n === 0) {
+        labelEl.textContent = 'Selecione o(s) mês(es)...';
+      } else if (n === 1) {
+        const m = financialData.months[selectedMonthIndices[0]];
+        labelEl.textContent = `${m.name} (${m.ref.replace('Ref. ', 'Ref. ')})`;
+      } else if (n <= 3) {
+        labelEl.textContent = selectedMonthIndices.map(i => financialData.months[i].short).join(', ') + ` (${n} meses)`;
+      } else {
+        labelEl.textContent = `${n} meses selecionados`;
+      }
+    }
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -906,9 +1080,11 @@
     }
 
     function updateDashboard() {
-      const filterVal = document.getElementById('monthFilter').value;
-      const isAll = filterVal === 'ALL';
-      const mIdx = isAll ? null : parseInt(filterVal, 10);
+      const indices = selectedMonthIndices;
+      const isAll = indices.length === 12;
+      const isEmpty = indices.length === 0;
+      const isSingle = indices.length === 1;
+      const lastIdx = isEmpty ? null : indices[indices.length - 1];
       const series = computeSeries();
 
       let receitaTotal = 0;
@@ -928,7 +1104,15 @@
         document.getElementById('subReceitaTotal').textContent = 'Total de salários e bônus';
         document.getElementById('subSaldoDisponivel').textContent = 'Quanto sobra após os gastos';
         document.getElementById('subPoupancaAcumulada').textContent = 'Quanto estou conseguindo guardar';
-      } else {
+      } else if (isEmpty) {
+        document.getElementById('periodSubtitle').textContent =
+          'Nenhum mês selecionado • Marque 1 ou mais meses no filtro';
+        document.getElementById('tagPoupanca').textContent = 'Sem seleção';
+        document.getElementById('subReceitaTotal').textContent = 'Selecione ao menos um mês';
+        document.getElementById('subSaldoDisponivel').textContent = 'Selecione ao menos um mês';
+        document.getElementById('subPoupancaAcumulada').textContent = 'Selecione ao menos um mês';
+      } else if (isSingle) {
+        const mIdx = indices[0];
         const mObj = financialData.months[mIdx];
         document.getElementById('periodSubtitle').textContent =
           `Mês Selecionado: ${mObj.name} de 2027 (${mObj.ref})`;
@@ -941,6 +1125,20 @@
         document.getElementById('subReceitaTotal').textContent = `Entradas de ${mObj.name}`;
         document.getElementById('subSaldoDisponivel').textContent = `Sobra do mês de ${mObj.name}`;
         document.getElementById('subPoupancaAcumulada').textContent = `Saldo acumulado até ${mObj.name}`;
+      } else {
+        const namesList = indices.map(i => financialData.months[i].short).join(', ');
+        const lastMonth = financialData.months[lastIdx];
+        document.getElementById('periodSubtitle').textContent =
+          `Meses Selecionados (${indices.length}): ${namesList} de 2027`;
+        receitaTotal = indices.reduce((acc, i) => acc + series.monthlyRev[i], 0);
+        despesasTotais = indices.reduce((acc, i) => acc + series.monthlyExp[i], 0);
+        saldoDisponivel = indices.reduce((acc, i) => acc + series.monthlyAvailable[i], 0);
+        poupancaAcumulada = series.cumulativeSavings[lastIdx];
+
+        document.getElementById('tagPoupanca').textContent = `Acumulado até ${lastMonth.short}`;
+        document.getElementById('subReceitaTotal').textContent = `Soma dos ${indices.length} meses selecionados`;
+        document.getElementById('subSaldoDisponivel').textContent = `Sobra dos ${indices.length} meses selecionados`;
+        document.getElementById('subPoupancaAcumulada').textContent = `Saldo acumulado até ${lastMonth.name}`;
       }
 
       const pctGasto = receitaTotal > 0 ? (despesasTotais / receitaTotal) * 100 : 0;
@@ -958,13 +1156,18 @@
         (acc, val, idx) => acc + (financialData.debtor.paid2027?.[idx] ? val : 0),
         0
       );
-      const debtorPaidCount = (financialData.debtor.paid2027 || []).filter(Boolean).length;
       const debtorPending2027 = debtor2027Total - debtorPaid2027;
       const debtorPendingAll = debtorPending2027 + financialData.debtor.extra2028;
 
       document.getElementById('debtorPersonName').textContent = financialData.debtor.name;
       const personStatusPill = document.getElementById('debtorPersonStatusPill');
+      const pendingRow = document.getElementById('debtorPendingRow');
+      const historicalRow = document.getElementById('debtorHistoricalRow');
+
       if (isAll) {
+        pendingRow.style.display = '';
+        historicalRow.style.display = '';
+        const debtorPaidCount = (financialData.debtor.paid2027 || []).filter(Boolean).length;
         document.getElementById('debtorScheduledLabel').textContent = 'Valor Previsto a Receber (2027)';
         document.getElementById('debtorScheduledValue').textContent = formatBRL(debtor2027Total);
         if (debtorPaidCount === 12) {
@@ -974,25 +1177,50 @@
           personStatusPill.textContent = `${debtorPaidCount}/12 pagos`;
           personStatusPill.className = `status-pill ${debtorPaidCount > 0 ? 'status-paid' : 'status-pending'}`;
         }
+        document.getElementById('debtorPendingTotal').textContent =
+          `${formatBRL(debtorPending2027)} (2027) | ${formatBRL(debtorPendingAll)} (até Fev/28)`;
+        document.getElementById('debtorHistoricalTotal').textContent =
+          formatBRL(financialData.debtor.totalHistorical2026_2027);
       } else {
-        const mName = financialData.months[mIdx].name;
-        const isDebPaid = financialData.debtor.paid2027?.[mIdx];
-        document.getElementById('debtorScheduledLabel').textContent =
-          `Previsto em ${mName} (${isDebPaid ? '✓ Pago' : 'Pendente'})`;
-        document.getElementById('debtorScheduledValue').textContent = formatBRL(financialData.debtor.monthly2027[mIdx]);
-        personStatusPill.textContent = isDebPaid ? '✓ Pago' : 'Pendente';
-        personStatusPill.className = `status-pill ${isDebPaid ? 'status-paid' : 'status-pending'}`;
+        pendingRow.style.display = 'none';
+        historicalRow.style.display = 'none';
+
+        if (isEmpty) {
+          document.getElementById('debtorScheduledLabel').textContent = 'Valor Previsto a Receber';
+          document.getElementById('debtorScheduledValue').textContent = formatBRL(0);
+          personStatusPill.textContent = 'Sem seleção';
+          personStatusPill.className = 'status-pill status-none';
+        } else if (isSingle) {
+          const mIdx = indices[0];
+          const mName = financialData.months[mIdx].name;
+          const isDebPaid = financialData.debtor.paid2027?.[mIdx];
+          document.getElementById('debtorScheduledLabel').textContent =
+            `Previsto em ${mName} (${isDebPaid ? '✓ Pago' : 'Pendente'})`;
+          document.getElementById('debtorScheduledValue').textContent = formatBRL(financialData.debtor.monthly2027[mIdx]);
+          personStatusPill.textContent = isDebPaid ? '✓ Pago' : 'Pendente';
+          personStatusPill.className = `status-pill ${isDebPaid ? 'status-paid' : 'status-pending'}`;
+        } else {
+          const selectedDebTotal = indices.reduce((acc, i) => acc + (financialData.debtor.monthly2027?.[i] || 0), 0);
+          const selectedDebPaidCount = indices.filter(i => financialData.debtor.paid2027?.[i]).length;
+          const namesShort = indices.map(i => financialData.months[i].short).join(', ');
+          document.getElementById('debtorScheduledLabel').textContent =
+            `Previsto em ${namesShort}`;
+          document.getElementById('debtorScheduledValue').textContent = formatBRL(selectedDebTotal);
+          if (selectedDebPaidCount === indices.length) {
+            personStatusPill.textContent = `✓ Quitado (${selectedDebPaidCount}/${indices.length})`;
+            personStatusPill.className = 'status-pill status-paid';
+          } else {
+            personStatusPill.textContent = `${selectedDebPaidCount}/${indices.length} pagos`;
+            personStatusPill.className = `status-pill ${selectedDebPaidCount > 0 ? 'status-paid' : 'status-pending'}`;
+          }
+        }
       }
-      document.getElementById('debtorPendingTotal').textContent =
-        `${formatBRL(debtorPending2027)} (2027) | ${formatBRL(debtorPendingAll)} (até Fev/28)`;
-      document.getElementById('debtorHistoricalTotal').textContent =
-        formatBRL(financialData.debtor.totalHistorical2026_2027);
 
-      renderDebtorDetailPanel(mIdx);
+      renderDebtorDetailPanel(indices);
 
-      renderChart1RevVsExp(series, mIdx);
-      renderChart2ExpensesDonut(mIdx, despesasTotais);
-      renderChart3SavingsEvolution(series, mIdx);
+      renderChart1RevVsExp(series, indices);
+      renderChart2ExpensesDonut(indices, despesasTotais);
+      renderChart3SavingsEvolution(series, indices);
     }
 
     function escapeHtml(str) {
@@ -1003,43 +1231,43 @@
         .replace(/"/g, '&quot;');
     }
 
-    function buildConsolidatedDebtorSections(deb) {
+    function buildConsolidatedDebtorSections(deb, monthIndices, include2028) {
       const sectionOrder = [];
       const sectionMap = {};
 
-      const addEntries = (detailsArr) => {
-        (detailsArr || []).forEach(monthSecs => {
-          (monthSecs || []).forEach(sec => {
-            const title = sec.title || 'Detalhamento';
-            if (!sectionMap[title]) {
-              sectionMap[title] = { title, order: [], map: {} };
-              sectionOrder.push(sectionMap[title]);
+      const addMonthSecs = (monthSecs) => {
+        (monthSecs || []).forEach(sec => {
+          const title = sec.title || 'Detalhamento';
+          if (!sectionMap[title]) {
+            sectionMap[title] = { title, order: [], map: {} };
+            sectionOrder.push(sectionMap[title]);
+          }
+          const bucket = sectionMap[title];
+          (sec.items || []).forEach(it => {
+            const key = it.label.trim().toLowerCase();
+            if (!bucket.map[key]) {
+              bucket.map[key] = {
+                label: it.label,
+                value: null,
+                count: 0,
+                status: it.status
+              };
+              bucket.order.push(bucket.map[key]);
             }
-            const bucket = sectionMap[title];
-            (sec.items || []).forEach(it => {
-              const key = it.label.trim().toLowerCase();
-              if (!bucket.map[key]) {
-                bucket.map[key] = {
-                  label: it.label,
-                  value: null,
-                  count: 0,
-                  status: it.status
-                };
-                bucket.order.push(bucket.map[key]);
-              }
-              const entry = bucket.map[key];
-              if (typeof it.value === 'number') {
-                entry.value = (entry.value || 0) + it.value;
-                entry.count += 1;
-                if (entry.status === 'tbd') entry.status = it.status;
-              }
-            });
+            const entry = bucket.map[key];
+            if (typeof it.value === 'number') {
+              entry.value = (entry.value || 0) + it.value;
+              entry.count += 1;
+              if (entry.status === 'tbd') entry.status = it.status;
+            }
           });
         });
       };
 
-      addEntries(deb.details2027);
-      addEntries(deb.details2028);
+      monthIndices.forEach(idx => addMonthSecs(deb.details2027?.[idx]));
+      if (include2028) {
+        (deb.details2028 || []).forEach(mSecs => addMonthSecs(mSecs));
+      }
 
       return sectionOrder.map(sec => ({
         title: sec.title,
@@ -1055,9 +1283,11 @@
       }));
     }
 
-    function renderDebtorDetailPanel(selectedMonthIdx) {
+    function renderDebtorDetailPanel(indices) {
       const deb = financialData.debtor;
-      const isAll = selectedMonthIdx === null;
+      const isAll = indices.length === 12;
+      const isEmpty = indices.length === 0;
+      const isSingle = indices.length === 1;
 
       let periodText = '';
       let totalBadgeText = '';
@@ -1078,16 +1308,37 @@
           statusText = `${paidCount}/12 pagos`;
           statusClass = paidCount > 0 ? 'status-paid' : 'status-pending';
         }
-        sections = buildConsolidatedDebtorSections(deb);
-      } else {
-        const m = financialData.months[selectedMonthIdx];
-        const val = deb.monthly2027?.[selectedMonthIdx] ?? 0;
-        const paid = Boolean(deb.paid2027?.[selectedMonthIdx]);
+        sections = buildConsolidatedDebtorSections(deb, indices, true);
+      } else if (isEmpty) {
+        periodText = 'Nenhum mês selecionado';
+        totalBadgeText = 'Total: R$ 0,00';
+        statusText = 'Sem seleção';
+        statusClass = 'status-none';
+        sections = [];
+      } else if (isSingle) {
+        const mIdx = indices[0];
+        const m = financialData.months[mIdx];
+        const val = deb.monthly2027?.[mIdx] ?? 0;
+        const paid = Boolean(deb.paid2027?.[mIdx]);
         periodText = `${m.name} de 2027 • ${m.ref}`;
         totalBadgeText = `Total do Mês: ${formatBRL(val)}`;
         statusText = paid ? '✓ Pago' : 'Pendente';
         statusClass = paid ? 'status-paid' : 'status-pending';
-        sections = deb.details2027?.[selectedMonthIdx] || [];
+        sections = deb.details2027?.[mIdx] || [];
+      } else {
+        const totalSel = indices.reduce((acc, i) => acc + (deb.monthly2027?.[i] ?? 0), 0);
+        const paidCount = indices.filter(i => Boolean(deb.paid2027?.[i])).length;
+        const namesShort = indices.map(i => financialData.months[i].short).join(', ');
+        periodText = `Meses Selecionados (${indices.length}) • ${namesShort}/2027`;
+        totalBadgeText = `Total Selecionado: ${formatBRL(totalSel)}`;
+        if (paidCount === indices.length) {
+          statusText = `✓ Quitado (${paidCount}/${indices.length})`;
+          statusClass = 'status-paid';
+        } else {
+          statusText = `${paidCount}/${indices.length} pagos`;
+          statusClass = paidCount > 0 ? 'status-paid' : 'status-pending';
+        }
+        sections = buildConsolidatedDebtorSections(deb, indices, false);
       }
 
       document.getElementById('debtorDetailPeriod').textContent = periodText;
@@ -1152,14 +1403,15 @@
       }).join('');
     }
 
-    function renderChart1RevVsExp(series, selectedMonthIdx) {
+    function renderChart1RevVsExp(series, selectedIndices) {
       const ctx = document.getElementById('chartRevVsExp').getContext('2d');
       const labels = financialData.months.map(m => m.short);
+      const selSet = new Set(selectedIndices);
       const revColors = financialData.months.map((_, i) =>
-        selectedMonthIdx === null || selectedMonthIdx === i ? '#ff6b00' : 'rgba(255, 107, 0, 0.25)'
+        selSet.has(i) ? '#ff6b00' : 'rgba(255, 107, 0, 0.2)'
       );
       const expColors = financialData.months.map((_, i) =>
-        selectedMonthIdx === null || selectedMonthIdx === i ? '#ef4444' : 'rgba(239, 68, 68, 0.25)'
+        selSet.has(i) ? '#ef4444' : 'rgba(239, 68, 68, 0.2)'
       );
 
       if (chartRevExp) chartRevExp.destroy();
@@ -1197,20 +1449,34 @@
       });
     }
 
-    function renderChart2ExpensesDonut(selectedMonthIdx, totalExp) {
+    function renderChart2ExpensesDonut(selectedIndices, totalExp) {
       const ctx = document.getElementById('chartExpDonut').getContext('2d');
+      const isSingle = selectedIndices.length === 1;
       const catSummary = financialData.expenses.map(cat => {
-        const val = selectedMonthIdx === null
-          ? cat.values.reduce((a, b) => a + b, 0)
-          : cat.values[selectedMonthIdx];
+        const val = selectedIndices.reduce((acc, i) => acc + (cat.values[i] || 0), 0);
         const pct = totalExp > 0 ? (val / totalExp) * 100 : 0;
 
         let statusText = '';
         let statusClass = 'status-none';
 
-        if (selectedMonthIdx === null) {
-          const activeMonthsCount = cat.values.filter(v => v > 0).length;
-          const paidMonthsCount = cat.values.filter((v, idx) => v > 0 && cat.paid?.[idx]).length;
+        if (selectedIndices.length === 0) {
+          statusText = '—';
+          statusClass = 'status-none';
+        } else if (isSingle) {
+          const mIdx = selectedIndices[0];
+          if (val === 0) {
+            statusText = '—';
+            statusClass = 'status-none';
+          } else if (cat.paid?.[mIdx]) {
+            statusText = '✓ Pago';
+            statusClass = 'status-paid';
+          } else {
+            statusText = 'Pendente';
+            statusClass = 'status-pending';
+          }
+        } else {
+          const activeMonthsCount = selectedIndices.filter(i => (cat.values[i] || 0) > 0).length;
+          const paidMonthsCount = selectedIndices.filter(i => (cat.values[i] || 0) > 0 && cat.paid?.[i]).length;
           if (activeMonthsCount === 0) {
             statusText = '—';
             statusClass = 'status-none';
@@ -1220,17 +1486,6 @@
           } else {
             statusText = `${paidMonthsCount}/${activeMonthsCount} pagos`;
             statusClass = paidMonthsCount > 0 ? 'status-paid' : 'status-pending';
-          }
-        } else {
-          if (val === 0) {
-            statusText = '—';
-            statusClass = 'status-none';
-          } else if (cat.paid?.[selectedMonthIdx]) {
-            statusText = '✓ Pago';
-            statusClass = 'status-paid';
-          } else {
-            statusText = 'Pendente';
-            statusClass = 'status-pending';
           }
         }
 
@@ -1285,26 +1540,32 @@
       });
     }
 
-    function renderChart3SavingsEvolution(series, selectedMonthIdx) {
+    function renderChart3SavingsEvolution(series, selectedIndices) {
       const ctx = document.getElementById('chartSavingsLine').getContext('2d');
       const labels = financialData.months.map(m => m.short);
-      const finalVal = selectedMonthIdx === null
-        ? series.cumulativeSavings[11]
-        : series.cumulativeSavings[selectedMonthIdx];
+      const isAll = selectedIndices.length === 12;
+      const isEmpty = selectedIndices.length === 0;
+      const lastIdx = isEmpty ? null : selectedIndices[selectedIndices.length - 1];
+      const selSet = new Set(selectedIndices);
 
-      document.getElementById('finalSavingsHighlight').textContent =
-        selectedMonthIdx === null
-          ? `Final Previsto: ${formatBRL(finalVal)}`
-          : `Até ${financialData.months[selectedMonthIdx].short}: ${formatBRL(finalVal)}`;
+      const finalVal = isEmpty
+        ? 0
+        : (isAll ? series.cumulativeSavings[11] : series.cumulativeSavings[lastIdx]);
+
+      document.getElementById('finalSavingsHighlight').textContent = isEmpty
+        ? 'Final: R$ 0,00'
+        : (isAll
+            ? `Final Previsto: ${formatBRL(finalVal)}`
+            : `Até ${financialData.months[lastIdx].short}: ${formatBRL(finalVal)}`);
 
       const pointRadii = financialData.months.map((_, i) => {
-        if (selectedMonthIdx !== null) return i === selectedMonthIdx ? 6 : 3.5;
-        return i === 11 ? 6 : 3.5;
+        if (isAll) return i === 11 ? 6 : 3.5;
+        return selSet.has(i) ? 6 : 3;
       });
 
       const pointColors = financialData.months.map((_, i) => {
-        if (selectedMonthIdx !== null) return i === selectedMonthIdx ? '#ff6b00' : '#10b981';
-        return i === 11 ? '#ff6b00' : '#10b981';
+        if (isAll) return i === 11 ? '#ff6b00' : '#10b981';
+        return selSet.has(i) ? '#ff6b00' : '#10b981';
       });
 
       if (chartSavings) chartSavings.destroy();
@@ -1350,7 +1611,10 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', updateDashboard);
+    window.addEventListener('DOMContentLoaded', () => {
+      initMonthFilter();
+      updateDashboard();
+    });
   </script>
 </body>
 </html>
