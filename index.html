@@ -375,24 +375,31 @@
       white-space: nowrap;
     }
 
-    /* 4. PEQUENO QUADRO DE CONTROLE DE DEVEDORES (PARTE INFERIOR) */
+    /* 4. QUADRO DE CONTROLE DE DEVEDORES (PARTE INFERIOR - DIVIDIDO EM TOTAIS E DETALHAMENTO) */
     .debtor-bar {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-left: 4px solid var(--orange);
       border-radius: var(--radius);
-      padding: 14px 20px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: minmax(340px, 0.92fr) 1.38fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .debtor-summary-col {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 16px;
     }
 
     .debtor-title-area {
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .debtor-badge {
@@ -412,16 +419,25 @@
     }
 
     .debtor-metrics {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      flex-wrap: wrap;
+      background: rgba(28, 32, 43, 0.52);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 22px;
     }
 
     .debtor-metric-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
+    }
+
+    .debtor-metric-item.span-2 {
+      grid-column: span 2;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
     }
 
     .debtor-metric-label {
@@ -430,6 +446,13 @@
       letter-spacing: 0.6px;
       color: var(--text-gray);
       font-weight: 600;
+    }
+
+    .debtor-metric-value-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .debtor-metric-value {
@@ -441,6 +464,176 @@
 
     .debtor-metric-value.orange {
       color: var(--orange);
+      font-size: 18px;
+    }
+
+    .debtor-detail-col {
+      border-left: 1px solid var(--border-color);
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .debtor-detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .debtor-detail-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-white);
+      letter-spacing: 0.2px;
+    }
+
+    .debtor-detail-header p {
+      font-size: 11.5px;
+      color: var(--text-gray);
+      margin-top: 2px;
+    }
+
+    .debtor-detail-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .debtor-month-total {
+      background: var(--orange-soft);
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      color: var(--orange);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .debtor-month-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .debtor-tabs-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-color);
+      margin: 0 3px;
+    }
+
+    .debtor-month-btn {
+      background: var(--bg-subtle);
+      color: var(--text-gray);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .debtor-month-btn:hover {
+      border-color: rgba(255, 107, 0, 0.45);
+      color: var(--text-white);
+    }
+
+    .debtor-month-btn.active {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border-color: rgba(255, 107, 0, 0.55);
+    }
+
+    .debtor-month-btn.is-paid:not(.active) {
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--green);
+    }
+
+    .debtor-detail-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .debtor-section {
+      background: rgba(28, 32, 43, 0.52);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .debtor-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-gray);
+    }
+
+    .debtor-section-head.is-primary .debtor-section-title {
+      color: var(--orange);
+    }
+
+    .debtor-section-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-gray);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .debtor-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .debtor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .debtor-item .cat-name {
+      white-space: normal;
+      color: var(--text-white);
+      font-weight: 500;
+    }
+
+    .debtor-item.is-tbd .cat-name {
+      color: var(--text-gray);
+    }
+
+    .cat-val.muted {
+      color: var(--text-muted);
+    }
+
+    .debtor-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 10px 0;
     }
 
     @media (max-width: 1180px) {
@@ -449,6 +642,15 @@
       }
       .charts-grid {
         grid-template-columns: 1fr;
+      }
+      .debtor-bar {
+        grid-template-columns: 1fr;
+      }
+      .debtor-detail-col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border-color);
+        padding-top: 16px;
       }
     }
 
@@ -464,6 +666,12 @@
         border-left: none;
         padding-left: 0;
         width: 100%;
+      }
+      .debtor-metrics {
+        grid-template-columns: 1fr;
+      }
+      .debtor-metric-item.span-2 {
+        grid-column: span 1;
       }
     }
   </style>
@@ -589,33 +797,54 @@
       </div>
     </section>
 
-    <!-- 4. CONTROLE DE DEVEDORES (PEQUENO QUADRO INFERIOR) -->
+    <!-- 4. CONTROLE DE DEVEDORES (DIVIDIDO EM VALOR TOTAL E DETALHAMENTO) -->
     <footer class="debtor-bar">
-      <div class="debtor-title-area">
-        <span class="debtor-badge">Controle de Devedores</span>
-        <span class="note">Valores a receber de terceiros</span>
+      <div class="debtor-summary-col">
+        <div class="debtor-title-area">
+          <span class="debtor-badge">Controle de Devedores</span>
+          <span class="note">Valores a receber de terceiros</span>
+        </div>
+
+        <div class="debtor-metrics">
+          <div class="debtor-metric-item">
+            <span class="debtor-metric-label">Nome da Pessoa</span>
+            <div class="debtor-metric-value-row">
+              <span class="debtor-metric-value" id="debtorPersonName">Bianca</span>
+              <span class="status-pill status-pending" id="debtorPersonStatusPill">0/12 pagos</span>
+            </div>
+          </div>
+
+          <div class="debtor-metric-item">
+            <span class="debtor-metric-label" id="debtorScheduledLabel">Valor Previsto a Receber (2027)</span>
+            <span class="debtor-metric-value orange" id="debtorScheduledValue">R$ 16.611,00</span>
+          </div>
+
+          <div class="debtor-metric-item span-2">
+            <span class="debtor-metric-label">Total Pendente (2027 + Jan/Fev 28)</span>
+            <span class="debtor-metric-value" id="debtorPendingTotal">R$ 16.611,00 (2027) | R$ 18.611,00 (até Fev/28)</span>
+          </div>
+
+          <div class="debtor-metric-item span-2">
+            <span class="debtor-metric-label">Total Geral (2026+2027)</span>
+            <span class="debtor-metric-value" style="color: var(--text-gray);" id="debtorHistoricalTotal">R$ 22.410,00</span>
+          </div>
+        </div>
       </div>
 
-      <div class="debtor-metrics">
-        <div class="debtor-metric-item">
-          <span class="debtor-metric-label">Nome da Pessoa</span>
-          <span class="debtor-metric-value" id="debtorPersonName">Bianca</span>
+      <div class="debtor-detail-col">
+        <div class="debtor-detail-header">
+          <div>
+            <h2>Detalhamento da Dívida</h2>
+            <p id="debtorDetailPeriod">Janeiro de 2027 • Ref. Dezembro 2026</p>
+          </div>
+          <div class="debtor-detail-badges">
+            <span class="status-pill status-pending" id="debtorDetailStatusPill">Pendente</span>
+            <div class="debtor-month-total" id="debtorDetailMonthTotal">Total: R$ 1.696,00</div>
+          </div>
         </div>
 
-        <div class="debtor-metric-item">
-          <span class="debtor-metric-label" id="debtorScheduledLabel">Valor Previsto a Receber (2027)</span>
-          <span class="debtor-metric-value orange" id="debtorScheduledValue">R$ 16.629,00</span>
-        </div>
-
-        <div class="debtor-metric-item">
-          <span class="debtor-metric-label">Total Pendente (2027 + Jan/Fev 28)</span>
-          <span class="debtor-metric-value" id="debtorPendingTotal">R$ 18.641,00</span>
-        </div>
-
-        <div class="debtor-metric-item">
-          <span class="debtor-metric-label">Total Geral (2026+2027)</span>
-          <span class="debtor-metric-value" style="color: var(--text-gray);" id="debtorHistoricalTotal">R$ 22.410,00</span>
-        </div>
+        <div class="debtor-month-tabs" id="debtorMonthTabs"></div>
+        <div class="debtor-detail-sections" id="debtorDetailList"></div>
       </div>
     </footer>
   </main>
@@ -683,7 +912,11 @@
         name: 'Bianca',
         monthly2027: [1696, 1590, 1520, 1520, 1480, 1480, 1480, 1480, 1365, 1000, 1000, 1000],
         paid2027:    [false, false, false, false, false, false, false, false, false, false, false, false],
-        extra2028: 2012,
+        details2027: [[{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1210.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "4x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "3x parc.", "status": "installment"}, {"label": "Carro", "value": 70.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "2x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}, {"title": "VALORES POSTERIORES", "items": [{"label": "Casa praia", "value": 40.0, "tag": "1x parc.", "status": "installment"}, {"label": "Tenis Yury", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Unha", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Academia", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Boticário", "value": null, "tag": "A definir", "status": "tbd"}, {"label": "Airb Nice", "value": null, "tag": "A definir", "status": "tbd"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1115.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}, {"label": "Empréstimo", "value": 365.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
+        monthly2028: [1000, 1000],
+        paid2028:    [false, false],
+        details2028: [[{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}], [{"title": "FATURA INICIAL", "items": [{"label": "Divisão de valores pendentes", "value": 1000.0, "tag": null, "status": "confirmed"}]}]],
+        extra2028: 2000,
         totalHistorical2026_2027: 22410
       }
     };
@@ -691,6 +924,7 @@
     let chartRevExp = null;
     let chartDonut = null;
     let chartSavings = null;
+    let selectedDebtorDetailIdx = 0;
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -763,28 +997,162 @@
         (acc, val, idx) => acc + (financialData.debtor.paid2027?.[idx] ? val : 0),
         0
       );
+      const debtorPaidCount = (financialData.debtor.paid2027 || []).filter(Boolean).length;
       const debtorPending2027 = debtor2027Total - debtorPaid2027;
       const debtorPendingAll = debtorPending2027 + financialData.debtor.extra2028;
 
       document.getElementById('debtorPersonName').textContent = financialData.debtor.name;
+      const personStatusPill = document.getElementById('debtorPersonStatusPill');
       if (isAll) {
         document.getElementById('debtorScheduledLabel').textContent = 'Valor Previsto a Receber (2027)';
         document.getElementById('debtorScheduledValue').textContent = formatBRL(debtor2027Total);
+        if (debtorPaidCount === 12) {
+          personStatusPill.textContent = '✓ Quitado (12/12)';
+          personStatusPill.className = 'status-pill status-paid';
+        } else {
+          personStatusPill.textContent = `${debtorPaidCount}/12 pagos`;
+          personStatusPill.className = `status-pill ${debtorPaidCount > 0 ? 'status-paid' : 'status-pending'}`;
+        }
       } else {
         const mName = financialData.months[mIdx].name;
         const isDebPaid = financialData.debtor.paid2027?.[mIdx];
         document.getElementById('debtorScheduledLabel').textContent =
           `Previsto em ${mName} (${isDebPaid ? '✓ Pago' : 'Pendente'})`;
         document.getElementById('debtorScheduledValue').textContent = formatBRL(financialData.debtor.monthly2027[mIdx]);
+        personStatusPill.textContent = isDebPaid ? '✓ Pago' : 'Pendente';
+        personStatusPill.className = `status-pill ${isDebPaid ? 'status-paid' : 'status-pending'}`;
+        selectedDebtorDetailIdx = mIdx;
       }
       document.getElementById('debtorPendingTotal').textContent =
         `${formatBRL(debtorPending2027)} (2027) | ${formatBRL(debtorPendingAll)} (até Fev/28)`;
       document.getElementById('debtorHistoricalTotal').textContent =
         formatBRL(financialData.debtor.totalHistorical2026_2027);
 
+      renderDebtorDetailPanel(selectedDebtorDetailIdx);
+
       renderChart1RevVsExp(series, mIdx);
       renderChart2ExpensesDonut(mIdx, despesasTotais);
       renderChart3SavingsEvolution(series, mIdx);
+    }
+
+    function selectDebtorDetailMonth(idx) {
+      selectedDebtorDetailIdx = idx;
+      renderDebtorDetailPanel(idx);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDebtorDetailPanel(idx) {
+      const deb = financialData.debtor;
+      const allTabs = [
+        ...financialData.months.map((m, i) => ({
+          idx: i,
+          short: m.short,
+          title: `${m.name} de 2027`,
+          ref: m.ref,
+          val: deb.monthly2027?.[i] ?? 0,
+          paid: Boolean(deb.paid2027?.[i]),
+          sections: deb.details2027?.[i] || []
+        })),
+        {
+          idx: 12,
+          short: 'Jan/28',
+          title: 'Janeiro de 2028',
+          ref: 'Parcela Extra 2028',
+          val: deb.monthly2028?.[0] ?? 0,
+          paid: Boolean(deb.paid2028?.[0]),
+          sections: deb.details2028?.[0] || []
+        },
+        {
+          idx: 13,
+          short: 'Fev/28',
+          title: 'Fevereiro de 2028',
+          ref: 'Parcela Extra 2028',
+          val: deb.monthly2028?.[1] ?? 0,
+          paid: Boolean(deb.paid2028?.[1]),
+          sections: deb.details2028?.[1] || []
+        }
+      ];
+
+      const current = allTabs[idx] || allTabs[0];
+
+      document.getElementById('debtorDetailPeriod').textContent = `${current.title} • ${current.ref}`;
+      document.getElementById('debtorDetailMonthTotal').textContent = `Total do Mês: ${formatBRL(current.val)}`;
+
+      const statusEl = document.getElementById('debtorDetailStatusPill');
+      statusEl.textContent = current.paid ? '✓ Pago' : 'Pendente';
+      statusEl.className = `status-pill ${current.paid ? 'status-paid' : 'status-pending'}`;
+
+      const tabsEl = document.getElementById('debtorMonthTabs');
+      tabsEl.innerHTML = allTabs.map((t, i) => {
+        const sep = i === 12 ? '<span class="debtor-tabs-sep" aria-hidden="true"></span>' : '';
+        const cls = [
+          'debtor-month-btn',
+          t.idx === current.idx ? 'active' : '',
+          t.paid ? 'is-paid' : ''
+        ].filter(Boolean).join(' ');
+        return `${sep}<button type="button" class="${cls}" onclick="selectDebtorDetailMonth(${t.idx})">${t.short}</button>`;
+      }).join('');
+
+      const listEl = document.getElementById('debtorDetailList');
+      if (!current.sections || current.sections.length === 0) {
+        listEl.innerHTML = '<div class="debtor-empty">Nenhum detalhamento registrado na planilha para este mês.</div>';
+        return;
+      }
+
+      listEl.innerHTML = current.sections.map((sec, secIdx) => {
+        const items = sec.items || [];
+        const knownSum = items.reduce((acc, it) => acc + (typeof it.value === 'number' ? it.value : 0), 0);
+        const hasTbd = items.some(it => it.status === 'tbd' || it.value === null || it.value === undefined);
+        const isPrimary = secIdx === 0;
+
+        let subText = '';
+        if (knownSum > 0 && hasTbd) subText = `Confirmado: ${formatBRL(knownSum)} + a definir`;
+        else if (knownSum > 0) subText = `Subtotal: ${formatBRL(knownSum)}`;
+        else if (hasTbd) subText = 'Valores a definir';
+
+        const rowsHtml = items.map(it => {
+          const isTbd = it.status === 'tbd' || it.value === null || it.value === undefined;
+          const dotColor = isTbd ? '#64748b' : (it.status === 'installment' ? '#f59e0b' : '#ff6b00');
+          let tagHtml = '';
+          if (it.tag) {
+            const tagClass = isTbd ? 'status-none' : 'status-pending';
+            tagHtml = `<span class="status-pill ${tagClass}">${escapeHtml(it.tag)}</span>`;
+          }
+          const valHtml = isTbd
+            ? '<span class="cat-val muted">?</span>'
+            : `<span class="cat-val">${formatBRL(it.value)}</span>`;
+
+          return `
+            <div class="debtor-item ${isTbd ? 'is-tbd' : ''}">
+              <span class="cat-name">
+                <span class="cat-dot" style="background:${dotColor}"></span>
+                ${escapeHtml(it.label)}
+              </span>
+              <span class="cat-right">
+                ${tagHtml}
+                ${valHtml}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="debtor-section">
+            <div class="debtor-section-head ${isPrimary ? 'is-primary' : ''}">
+              <span class="debtor-section-title">${escapeHtml(sec.title)}</span>
+              ${subText ? `<span class="debtor-section-sub">${subText}</span>` : ''}
+            </div>
+            <div class="debtor-items-list">${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderChart1RevVsExp(series, selectedMonthIdx) {
