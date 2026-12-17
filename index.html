@@ -383,7 +383,7 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       display: grid;
-      grid-template-columns: minmax(340px, 0.92fr) 1.38fr;
+      grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.38fr);
       gap: 22px;
       align-items: stretch;
     }
@@ -516,49 +516,6 @@
       white-space: nowrap;
     }
 
-    .debtor-month-tabs {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .debtor-tabs-sep {
-      width: 1px;
-      height: 16px;
-      background: var(--border-color);
-      margin: 0 3px;
-    }
-
-    .debtor-month-btn {
-      background: var(--bg-subtle);
-      color: var(--text-gray);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
-    }
-
-    .debtor-month-btn:hover {
-      border-color: rgba(255, 107, 0, 0.45);
-      color: var(--text-white);
-    }
-
-    .debtor-month-btn.active {
-      background: var(--orange-soft);
-      color: var(--orange);
-      border-color: rgba(255, 107, 0, 0.55);
-    }
-
-    .debtor-month-btn.is-paid:not(.active) {
-      border-color: rgba(16, 185, 129, 0.35);
-      color: var(--green);
-    }
-
     .debtor-detail-sections {
       display: flex;
       flex-direction: column;
@@ -644,7 +601,7 @@
         grid-template-columns: 1fr;
       }
       .debtor-bar {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .debtor-detail-col {
         border-left: none;
@@ -655,6 +612,9 @@
     }
 
     @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
       .kpi-row {
         grid-template-columns: 1fr;
       }
@@ -666,6 +626,9 @@
         border-left: none;
         padding-left: 0;
         width: 100%;
+      }
+      .debtor-bar {
+        padding: 14px;
       }
       .debtor-metrics {
         grid-template-columns: 1fr;
@@ -843,7 +806,6 @@
           </div>
         </div>
 
-        <div class="debtor-month-tabs" id="debtorMonthTabs"></div>
         <div class="debtor-detail-sections" id="debtorDetailList"></div>
       </div>
     </footer>
@@ -924,7 +886,6 @@
     let chartRevExp = null;
     let chartDonut = null;
     let chartSavings = null;
-    let selectedDebtorDetailIdx = 0;
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1021,23 +982,17 @@
         document.getElementById('debtorScheduledValue').textContent = formatBRL(financialData.debtor.monthly2027[mIdx]);
         personStatusPill.textContent = isDebPaid ? '✓ Pago' : 'Pendente';
         personStatusPill.className = `status-pill ${isDebPaid ? 'status-paid' : 'status-pending'}`;
-        selectedDebtorDetailIdx = mIdx;
       }
       document.getElementById('debtorPendingTotal').textContent =
         `${formatBRL(debtorPending2027)} (2027) | ${formatBRL(debtorPendingAll)} (até Fev/28)`;
       document.getElementById('debtorHistoricalTotal').textContent =
         formatBRL(financialData.debtor.totalHistorical2026_2027);
 
-      renderDebtorDetailPanel(selectedDebtorDetailIdx);
+      renderDebtorDetailPanel(mIdx);
 
       renderChart1RevVsExp(series, mIdx);
       renderChart2ExpensesDonut(mIdx, despesasTotais);
       renderChart3SavingsEvolution(series, mIdx);
-    }
-
-    function selectDebtorDetailMonth(idx) {
-      selectedDebtorDetailIdx = idx;
-      renderDebtorDetailPanel(idx);
     }
 
     function escapeHtml(str) {
@@ -1048,65 +1003,107 @@
         .replace(/"/g, '&quot;');
     }
 
-    function renderDebtorDetailPanel(idx) {
+    function buildConsolidatedDebtorSections(deb) {
+      const sectionOrder = [];
+      const sectionMap = {};
+
+      const addEntries = (detailsArr) => {
+        (detailsArr || []).forEach(monthSecs => {
+          (monthSecs || []).forEach(sec => {
+            const title = sec.title || 'Detalhamento';
+            if (!sectionMap[title]) {
+              sectionMap[title] = { title, order: [], map: {} };
+              sectionOrder.push(sectionMap[title]);
+            }
+            const bucket = sectionMap[title];
+            (sec.items || []).forEach(it => {
+              const key = it.label.trim().toLowerCase();
+              if (!bucket.map[key]) {
+                bucket.map[key] = {
+                  label: it.label,
+                  value: null,
+                  count: 0,
+                  status: it.status
+                };
+                bucket.order.push(bucket.map[key]);
+              }
+              const entry = bucket.map[key];
+              if (typeof it.value === 'number') {
+                entry.value = (entry.value || 0) + it.value;
+                entry.count += 1;
+                if (entry.status === 'tbd') entry.status = it.status;
+              }
+            });
+          });
+        });
+      };
+
+      addEntries(deb.details2027);
+      addEntries(deb.details2028);
+
+      return sectionOrder.map(sec => ({
+        title: sec.title,
+        items: sec.order.map(entry => {
+          const isTbd = entry.value === null;
+          return {
+            label: entry.label,
+            value: entry.value,
+            tag: isTbd ? 'A definir' : (entry.count > 1 ? `${entry.count} meses` : '1 mês'),
+            status: isTbd ? 'tbd' : entry.status
+          };
+        })
+      }));
+    }
+
+    function renderDebtorDetailPanel(selectedMonthIdx) {
       const deb = financialData.debtor;
-      const allTabs = [
-        ...financialData.months.map((m, i) => ({
-          idx: i,
-          short: m.short,
-          title: `${m.name} de 2027`,
-          ref: m.ref,
-          val: deb.monthly2027?.[i] ?? 0,
-          paid: Boolean(deb.paid2027?.[i]),
-          sections: deb.details2027?.[i] || []
-        })),
-        {
-          idx: 12,
-          short: 'Jan/28',
-          title: 'Janeiro de 2028',
-          ref: 'Parcela Extra 2028',
-          val: deb.monthly2028?.[0] ?? 0,
-          paid: Boolean(deb.paid2028?.[0]),
-          sections: deb.details2028?.[0] || []
-        },
-        {
-          idx: 13,
-          short: 'Fev/28',
-          title: 'Fevereiro de 2028',
-          ref: 'Parcela Extra 2028',
-          val: deb.monthly2028?.[1] ?? 0,
-          paid: Boolean(deb.paid2028?.[1]),
-          sections: deb.details2028?.[1] || []
+      const isAll = selectedMonthIdx === null;
+
+      let periodText = '';
+      let totalBadgeText = '';
+      let statusText = '';
+      let statusClass = 'status-pending';
+      let sections = [];
+
+      if (isAll) {
+        const total2027 = (deb.monthly2027 || []).reduce((a, b) => a + b, 0);
+        const total2028 = deb.extra2028 || 0;
+        const paidCount = (deb.paid2027 || []).filter(Boolean).length;
+        periodText = `Visão Consolidada • Jan/2027 a Fev/2028`;
+        totalBadgeText = `Total: ${formatBRL(total2027 + total2028)}`;
+        if (paidCount === 12) {
+          statusText = '✓ Quitado (12/12)';
+          statusClass = 'status-paid';
+        } else {
+          statusText = `${paidCount}/12 pagos`;
+          statusClass = paidCount > 0 ? 'status-paid' : 'status-pending';
         }
-      ];
+        sections = buildConsolidatedDebtorSections(deb);
+      } else {
+        const m = financialData.months[selectedMonthIdx];
+        const val = deb.monthly2027?.[selectedMonthIdx] ?? 0;
+        const paid = Boolean(deb.paid2027?.[selectedMonthIdx]);
+        periodText = `${m.name} de 2027 • ${m.ref}`;
+        totalBadgeText = `Total do Mês: ${formatBRL(val)}`;
+        statusText = paid ? '✓ Pago' : 'Pendente';
+        statusClass = paid ? 'status-paid' : 'status-pending';
+        sections = deb.details2027?.[selectedMonthIdx] || [];
+      }
 
-      const current = allTabs[idx] || allTabs[0];
-
-      document.getElementById('debtorDetailPeriod').textContent = `${current.title} • ${current.ref}`;
-      document.getElementById('debtorDetailMonthTotal').textContent = `Total do Mês: ${formatBRL(current.val)}`;
+      document.getElementById('debtorDetailPeriod').textContent = periodText;
+      document.getElementById('debtorDetailMonthTotal').textContent = totalBadgeText;
 
       const statusEl = document.getElementById('debtorDetailStatusPill');
-      statusEl.textContent = current.paid ? '✓ Pago' : 'Pendente';
-      statusEl.className = `status-pill ${current.paid ? 'status-paid' : 'status-pending'}`;
-
-      const tabsEl = document.getElementById('debtorMonthTabs');
-      tabsEl.innerHTML = allTabs.map((t, i) => {
-        const sep = i === 12 ? '<span class="debtor-tabs-sep" aria-hidden="true"></span>' : '';
-        const cls = [
-          'debtor-month-btn',
-          t.idx === current.idx ? 'active' : '',
-          t.paid ? 'is-paid' : ''
-        ].filter(Boolean).join(' ');
-        return `${sep}<button type="button" class="${cls}" onclick="selectDebtorDetailMonth(${t.idx})">${t.short}</button>`;
-      }).join('');
+      statusEl.textContent = statusText;
+      statusEl.className = `status-pill ${statusClass}`;
 
       const listEl = document.getElementById('debtorDetailList');
-      if (!current.sections || current.sections.length === 0) {
+      if (!sections || sections.length === 0) {
         listEl.innerHTML = '<div class="debtor-empty">Nenhum detalhamento registrado na planilha para este mês.</div>';
         return;
       }
 
-      listEl.innerHTML = current.sections.map((sec, secIdx) => {
+      listEl.innerHTML = sections.map((sec, secIdx) => {
         const items = sec.items || [];
         const knownSum = items.reduce((acc, it) => acc + (typeof it.value === 'number' ? it.value : 0), 0);
         const hasTbd = items.some(it => it.status === 'tbd' || it.value === null || it.value === undefined);
