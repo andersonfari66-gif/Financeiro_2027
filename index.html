@@ -740,6 +740,12 @@
       gap: 6px;
     }
 
+    .debtor-items-list.two-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px;
+    }
+
     .debtor-item {
       padding: 3px 6px;
       border-radius: 5px;
@@ -750,6 +756,9 @@
     }
 
     @media (max-width: 780px) {
+      .debtor-items-list.two-cols {
+        grid-template-columns: 1fr;
+      }
       .debtor-dropdown {
         left: auto;
         right: 0;
@@ -1517,6 +1526,7 @@
           ? `<span class="partial-paid">Pago: ${formatBRL(debStats.paid)}</span><span class="partial-pend">Pendente: ${formatBRL(debStats.pending)}</span>`
           : '';
 
+        const useTwoCols = activeItems.length > 6;
         const countLabel = `${activeItems.length} ${activeItems.length === 1 ? 'conta' : 'contas'}`;
         const rowsHtml = activeItems.map(it => {
           const tagHtml = (!isSingle && it.count > 0)
@@ -1546,7 +1556,7 @@
               </div>
               <span class="debtor-section-sub">${countLabel} • Subtotal: ${formatBRL(debStats.total)}</span>
             </div>
-            <div class="debtor-items-list">${rowsHtml}</div>
+            <div class="debtor-items-list ${useTwoCols ? 'two-cols' : ''}">${rowsHtml}</div>
           </div>
         `;
       }).filter(Boolean).join('');
